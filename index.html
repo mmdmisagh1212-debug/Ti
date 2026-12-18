@@ -1,1 +1,397 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WireGuard4582 | پنل مدیریت و اشتراک</title>
+<style>
+  :root {
+    --bg: #050811;
+    --card: #0c1322;
+    --card2: #111b30;
+    --accent: #38bdf8;
+    --accent2: #2563eb;
+    --gold: #f59e0b;
+    --green: #10b981;
+    --red: #ef4444;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #1e293b;
+  }
+  * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
+  body {
+    margin: 0; padding: 14px;
+    background: radial-gradient(circle at top right, rgba(56,189,248,0.14), transparent 45%), var(--bg);
+    color: var(--text); min-height: 100vh;
+  }
+  .container { max-width: 780px; margin: 0 auto; }
+  .theme-bar {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 10px 14px; margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px;
+  }
+  .theme-bar span { font-size: 12px; font-weight: bold; color: var(--accent); }
+  .swatches { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .swatch {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.35); cursor: pointer;
+  }
+  .color-picker-wrap input[type="color"] {
+    width: 26px; height: 22px; padding: 0; border: none; background: none; cursor: pointer;
+  }
+  .header {
+    background: linear-gradient(135deg, var(--card), var(--card2));
+    border: 1px solid var(--border); border-radius: 18px;
+    padding: 18px; text-align: center; margin-bottom: 12px;
+  }
+  .brand-pill {
+    display: inline-block; font-size: 11px; font-weight: bold;
+    padding: 4px 12px; border-radius: 999px;
+    background: rgba(56,189,248,0.15); color: var(--accent);
+    border: 1px solid rgba(56,189,248,0.35); margin-bottom: 8px;
+  }
+  .header h1 { margin: 0; font-size: 20px; }
+  .header p { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
 
+  /* داشبورد کنار هم در بالا */
+  .top-tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;
+  }
+  .tab-btn {
+    padding: 13px 10px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--card); color: var(--muted); font-weight: bold; font-size: 13px;
+    cursor: pointer;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #050811; border-color: transparent;
+  }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px; margin-bottom: 14px;
+  }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  input, select, textarea {
+    width: 100%; padding: 10px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--bg);
+    color: var(--text); font-size: 13px; outline: none;
+  }
+  .num-row { display: flex; align-items: center; gap: 8px; }
+  .num-row input[type="number"] { flex: 1; }
+  .unlim-check {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; color: var(--muted); white-space: nowrap;
+    background: var(--bg); border: 1px solid var(--border);
+    padding: 9px 10px; border-radius: 10px; cursor: pointer; margin: 0;
+  }
+  .unlim-check input[type="checkbox"] {
+    width: 15px; height: 15px; margin: 0; accent-color: var(--accent); cursor: pointer;
+  }
+  .btn {
+    border: none; border-radius: 10px; padding: 11px 12px;
+    font-weight: bold; font-size: 12px; cursor: pointer; color: #fff; width: 100%;
+  }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #050811; font-size: 13px; }
+  .btn-green { background: var(--green); color: #022c22; }
+  .btn-amber { background: #d97706; }
+  .btn-blue { background: #2563eb; }
+  .btn-red { background: var(--red); }
+  .btn-ghost { background: var(--bg); border: 1px solid var(--border); color: var(--text); }
+
+  .item {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px; margin-top: 10px;
+  }
+  .item.off { opacity: 0.62; border-style: dashed; border-color: var(--red); }
+  .item-head {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 6px; flex-wrap: wrap; margin-bottom: 6px; font-size: 14px; font-weight: bold;
+  }
+  .badges { display: flex; gap: 5px; flex-wrap: wrap; }
+  .badge {
+    font-size: 10px; padding: 3px 8px; border-radius: 999px;
+    background: rgba(56,189,248,0.15); color: var(--accent);
+  }
+  .badge-on { background: rgba(16,185,129,0.18); color: #34d399; }
+  .badge-off { background: rgba(239,68,68,0.18); color: #f87171; }
+  .badge-sim { background: rgba(245,158,11,0.18); color: #fbbf24; }
+  .meta { font-size: 12px; color: var(--muted); line-height: 1.9; margin-bottom: 10px; }
+  .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+  /* سبک جدید صفحه لینک ساب WireGuard4582 */
+  .sub-banner {
+    background: linear-gradient(135deg, rgba(56,189,248,0.18), rgba(37,99,235,0.14)), var(--card);
+    border: 1px solid rgba(56,189,248,0.4);
+    border-radius: 20px; padding: 20px 16px; text-align: center; margin-bottom: 14px;
+  }
+  .sub-banner h1 { margin: 4px 0; font-size: 22px; color: var(--accent); }
+  .sub-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+  .box {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px; text-align: center;
+  }
+  .box-lbl { font-size: 11px; color: var(--muted); }
+  .box-val { font-size: 14px; font-weight: bold; margin-top: 4px; }
+  textarea.conf-box {
+    height: 200px; background: #020617; color: var(--accent);
+    font-family: monospace; font-size: 11px; direction: ltr; margin-bottom: 12px;
+  }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+    display: none; align-items: center; justify-content: center; padding: 14px; z-index: 999;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+  }
+  .footer { text-align: center; font-size: 11px; color: var(--muted); margin: 14px 0 6px; }
+  .footer b { color: var(--accent); }
+  .toast {
+    position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%);
+    background: var(--green); color: #022c22; font-weight: bold;
+    padding: 9px 18px; border-radius: 22px; font-size: 12px; display: none; z-index: 1000;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="theme-bar">
+    <span>تغییر تم پنل | WireGuard4582</span>
+    <div class="swatches">
+      <button class="swatch" style="background:#38bdf8" onclick="setTheme('dark-blue')"></button>
+      <button class="swatch" style="background:#10b981" onclick="setTheme('emerald')"></button>
+      <button class="swatch" style="background:#a855f7" onclick="setTheme('purple')"></button>
+      <button class="swatch" style="background:#ef4444" onclick="setTheme('crimson')"></button>
+      <button class="swatch" style="background:#f59e0b" onclick="setTheme('amber')"></button>
+      <button class="swatch" style="background:#ec4899" onclick="setTheme('pink')"></button>
+      <button class="swatch" style="background:#000000" onclick="setTheme('amoled')"></button>
+      <button class="swatch" style="background:#f1f5f9" onclick="setTheme('light')"></button>
+      <div class="color-picker-wrap">
+        <input type="color" id="customAccent" value="#38bdf8" oninput="setCustomAccent(this.value)">
+      </div>
+    </div>
+  </div>
+
+  <div id="app"></div>
+  <div class="footer">سازنده پنل: <b>WireGuard4582</b></div>
+</div>
+
+<!-- مودال ویرایش -->
+<div class="modal-bg" id="editModal">
+  <div class="modal">
+    <h3 style="margin:0 0 12px;color:var(--accent);">ویرایش کانفیگ</h3>
+    <input type="hidden" id="editId">
+    <div style="margin-bottom:8px;"><label>نام کانفیگ</label><input id="editName" type="text"></div>
+    <div style="margin-bottom:8px;">
+      <label>نوع سیم‌کارت</label>
+      <select id="editSim">
+        <option value="همه سیم‌کارت‌ها">همه سیم‌کارت‌ها</option>
+        <option value="همراه اول">همراه اول</option>
+        <option value="ایرانسل">ایرانسل</option>
+        <option value="رایتل">رایتل</option>
+        <option value="شاتل موبایل">شاتل موبایل</option>
+        <option value="وای‌فای / مودم">وای‌فای / مودم</option>
+      </select>
+    </div>
+    <div class="grid" style="margin-bottom:8px;">
+      <div><label>حجم (گیگ)</label><input id="editTraffic" type="text"></div>
+      <div><label>تعداد کاربر</label><input id="editUsers" type="number" min="1" max="1000" value="1"></div>
+      <div><label>مدت زمان (روز)</label><input id="editDays" type="text"></div>
+      <div><label>نوع سرور</label><select id="editServer"></select></div>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label>متن کانفیگ</label>
+      <textarea id="editConf" class="conf-box" style="height:130px;"></textarea>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button class="btn btn-primary" onclick="saveEdit()">ذخیره</button>
+      <button class="btn btn-ghost" onclick="closeEdit()">انصراف</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast">انجام شد</div>
+
+<script>
+const STORAGE_KEY = 'wg4582_panel_clean_v1';
+const THEME_KEY = 'wg4582_theme_v1';
+let currentTab = 'create';
+
+const SERVERS = [
+  { id:'srv1', label:'سرور جدید', conf:`[Interface]\nPrivateKey = uCJj3L0CPkxSpwvxTneKtQP+8PKQKDjB1h+YIXrGhlI=\nAddress = 10.66.229.192/32\nDNS = 212.156.0.154, 81.12.80.6\nMTU = 1400\n\n[Peer]\nPublicKey = g9JL4kGxB3irIrjTBmOeTzX9t4qYTPWwusMyToMvKmI=\nEndpoint = 162.159.82.151:51820\nAllowedIPs = 35.12.137.187/32, 102.241.131.250/32, 41.134.80.38/32, 64.175.124.7/32, 159.150.56.23/32` },
+  { id:'srv2', label:'سرور جدید1', conf:`[Interface]\nPrivateKey = aNEQATF07nYPSeFhVejD1u/s85ZIf4k5VSk0dVvDn2U=\nAddress = 10.66.236.146/32\nDNS = 79.59.88.13, 87.107.206.16\nMTU = 1400\n\n[Peer]\nPublicKey = OOUAybmXBBlw+jz7QmVZxW+4CkJO9DdMlma7x1fke2E=\nEndpoint = 162.159.82.151:51820\nAllowedIPs = 160.229.26.212/32, 84.172.106.14/32, 98.209.67.12/32, 218.159.6.51/32, 181.185.160.5/32` },
+  { id:'srv3', label:'فیلتری۲', conf:`[Interface]\nPrivateKey = QGTdag7DkftgRL3WK3w6Xp3ETB2VZypzqaxxm5QlR14=\nAddress = 10.66.217.118/32\nDNS = 212.156.0.154, 81.12.80.6\nMTU = 1420\n\n[Peer]\nPublicKey = fWgDhIfHGQta/kvNbZ4STpEcRohTOtX3ldibYPJjY1o=\nEndpoint = 162.159.82.151:51820\nAllowedIPs = 166.37.32.125/32, 145.195.226.35/32, 132.182.183.218/32, 29.105.166.34/32, 159.94.101.221/32` },
+  { id:'srv4', label:'آمریکا تانل', conf:`[Interface]\nPrivateKey = mCsxIDMSGekOdQcUlKZYTHSTwT97mgj6Cqi6iwrU62w=\nAddress = 10.66.234.25/32\nDNS = 162.159.82.244, 1.1.1.1\nMTU = 1400\n\n[Peer]\nPublicKey = IMy3L45wTWaEgEk2TZfbXlcsWCn0L5Tvl9vxfWJ8g3s=\nEndpoint = 162.159.82.151:51820\nAllowedIPs = 107.216.109.125/32, 129.5.227.180/32, 14.36.34.244/32, 40.250.81.167/32, 168.177.40.216/32` },
+  { id:'srv5', label:'جدید', conf:`[Interface]\nPrivateKey = gJpE4Ph8wWAULGu/OAYv7zucB1hO2d9piKQtcNcUM1M=\nAddress = 10.66.119.40/32\nDNS = 79.175.128.1, 1.1.1.1\nMTU = 1420\n\n[Peer]\nPublicKey = RjiabVq1sQui4oTA7HHoO8k3nHGOnW1Q3DQmqG9rrr4=\nEndpoint = 162.159.82.151:51820\nAllowedIPs = 81.254.188.65/32, 218.113.118.62/32, 196.241.131.30/32, 75.252.122.217/32, 30.86.179.32/32` },
+  { id:'srv6', label:'سرور جدیدد', conf:`[Interface]\nPrivateKey = oGvPyFM1hZtoPAYu0SEl/lLYZbQrAlmEAnaD69glk0o=\nAddress = 10.66.146.190/32\nDNS = 87.107.206.15, 87.107.206.16\nMTU = 1400\n\n[Peer]\nPublicKey = WmI6KJk2ExZAPy4O9b9OxyB0tcboJcwciQYNWqexpXg=\nEndpoint = 162.159.82.151:51820\nAllowedIPs = 63.228.218.169/32, 192.90.85.74/32, 165.17.70.79/32, 151.153.239.229/32, 140.125.181.132/32` }
+];
+
+const THEMES = {
+  'dark-blue': { bg:'#050811', card:'#0c1322', card2:'#111b30', accent:'#38bdf8', accent2:'#2563eb', text:'#f8fafc', muted:'#94a3b8', border:'#1e293b' },
+  'emerald':   { bg:'#04110c', card:'#092018', card2:'#0d2b20', accent:'#10b981', accent2:'#059669', text:'#ecfdf5', muted:'#6ee7b7', border:'#144434' },
+  'purple':    { bg:'#0b0714', card:'#160e29', card2:'#1f143a', accent:'#a855f7', accent2:'#7c3aed', text:'#faf5ff', muted:'#c4b5fd', border:'#2e1c52' },
+  'crimson':   { bg:'#140709', card:'#240c10', card2:'#331117', accent:'#ef4444', accent2:'#b91c1c', text:'#fef2f2', muted:'#fca5a5', border:'#4a1820' },
+  'amber':     { bg:'#140f04', card:'#241a08', card2:'#33250c', accent:'#f59e0b', accent2:'#d97706', text:'#fffbeb', muted:'#fcd34d', border:'#4a3510' },
+  'pink':      { bg:'#14060f', card:'#260c1d', card2:'#351129', accent:'#ec4899', accent2:'#be185d', text:'#fdf2f8', muted:'#f9a8d4', border:'#4d183b' },
+  'amoled':    { bg:'#000000', card:'#0a0a0a', card2:'#141414', accent:'#38bdf8', accent2:'#0284c7', text:'#ffffff', muted:'#9ca3af', border:'#222222' },
+  'light':     { bg:'#f1f5f9', card:'#ffffff', card2:'#e2e8f0', accent:'#0284c7', accent2:'#2563eb', text:'#0f172a', muted:'#475569', border:'#cbd5e1' }
+};
+
+function applyThemeVars(t) {
+  const r = document.documentElement.style;
+  r.setProperty('--bg', t.bg); r.setProperty('--card', t.card); r.setProperty('--card2', t.card2);
+  r.setProperty('--accent', t.accent); r.setProperty('--accent2', t.accent2);
+  r.setProperty('--text', t.text); r.setProperty('--muted', t.muted); r.setProperty('--border', t.border);
+  const picker = document.getElementById('customAccent');
+  if (picker) picker.value = t.accent;
+}
+function setTheme(name) {
+  if (!THEMES[name]) return;
+  applyThemeVars(THEMES[name]);
+  try { localStorage.setItem(THEME_KEY, JSON.stringify({ type:'preset', name })); } catch {}
+}
+function setCustomAccent(hex) {
+  const r = document.documentElement.style;
+  r.setProperty('--accent', hex); r.setProperty('--accent2', hex);
+  try { localStorage.setItem(THEME_KEY, JSON.stringify({ type:'custom', accent: hex })); } catch {}
+}
+try {
+  const s = JSON.parse(localStorage.getItem(THEME_KEY) || 'null');
+  if (s && s.type === 'preset' && THEMES[s.name]) applyThemeVars(THEMES[s.name]);
+  else if (s && s.type === 'custom' && s.accent) setCustomAccent(s.accent);
+} catch {}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 2200);
+}
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+function pack(c) {
+  const idx = Math.max(0, SERVERS.findIndex(s => s.label === c.server));
+  const raw = JSON.stringify({
+    n: c.name, s: idx, m: c.sim, g: c.gb, u: c.users, d: c.days, a: c.active ? 1 : 0, x: c.conf
+  });
+  return btoa(unescape(encodeURIComponent(raw))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function unpack(str) {
+  try {
+    let b64 = String(str || '').replace(/-/g,'+').replace(/_/g,'/');
+    while (b64.length % 4) b64 += '=';
+    const p = JSON.parse(decodeURIComponent(escape(atob(b64))));
+    const srv = SERVERS[p.s] || SERVERS[0];
+    return {
+      name: p.n || 'WireGuard4582',
+      server: srv.label,
+      sim: p.m || 'همه سیم‌کارت‌ها',
+      gb: p.g || 'نامحدود',
+      users: p.u || 1,
+      days: p.d || '30 روز',
+      active: p.a !== 0,
+      conf: p.x || srv.conf
+    };
+  } catch { return null; }
+}
+function copyText(text, msg) {
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(text).then(() => toast(msg)).catch(() => fallbackCopy(text, msg));
+  } else fallbackCopy(text, msg);
+}
+function fallbackCopy(text, msg) {
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); toast(msg); } catch { toast('دستی کپی کنید'); }
+  document.body.removeChild(ta);
+}
+function downloadConf(name, content) {
+  const clean = String(name || 'wg').replace(/\.txt$/i, '').replace(/[^a-zA-Z0-9_-]/g, '_') + '.conf';
+  const blob = new Blob([content], { type: 'application/x-wireguard-profile;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = clean;
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 300);
+  toast('فایل .conf دانلود شد');
+}
+function toggleUnlim(inpId, chkId) {
+  const inp = document.getElementById(inpId);
+  const chk = document.getElementById(chkId);
+  inp.disabled = chk.checked;
+  inp.style.opacity = chk.checked ? '0.45' : '1';
+}
+
+let configs = [];
+try { configs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { configs = []; }
+function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(configs)); } catch {} }
+
+function createConfig() {
+  const srv = SERVERS.find(s => s.id === document.getElementById('cfgServer').value) || SERVERS[0];
+  const name = document.getElementById('cfgName').value.trim() || `${srv.label}-${configs.length+1}`;
+  const sim = document.getElementById('cfgSim').value;
+  const gbUnlim = document.getElementById('cfgGbUnlim').checked;
+  const gbVal = Math.max(1, parseFloat(document.getElementById('cfgGb').value) || 1);
+  const gb = gbUnlim ? 'نامحدود' : `${gbVal} گیگ`;
+  const users = Math.max(1, Math.min(1000, parseInt(document.getElementById('cfgUsers').value, 10) || 1));
+  const daysUnlim = document.getElementById('cfgDaysUnlim').checked;
+  const daysVal = Math.max(1, parseInt(document.getElementById('cfgDays').value, 10) || 1);
+  const days = daysUnlim ? 'نامحدود' : `${daysVal} روز`;
+
+  configs.unshift({
+    id: Date.now().toString(36),
+    name, server: srv.label, sim, gb, users, days,
+    conf: srv.conf, active: true
+  });
+  save(); currentTab = 'dashboard'; renderPanel(); toast('کانفیگ ساخته شد');
+}
+
+function toggleConfig(id) {
+  const c = configs.find(x => x.id === id);
+  if (!c) return;
+  c.active = !c.active;
+  save(); renderPanel();
+  toast(c.active ? 'فعال شد' : 'غیرفعال شد');
+}
+function deleteConfig(id) {
+  configs = configs.filter(x => x.id !== id);
+  save(); renderPanel(); toast('حذف شد');
+}
+function copySub(id) {
+  const c = configs.find(x => x.id === id);
+  if (!c) return;
+  const base = window.location.href.split('?')[0].split('#')[0];
+  const link = `${base}?sub=${pack(c)}`;
+  copyText(`${link}\nWireGuard4582 | ${c.name} | ${c.gb} | ${c.days}`, 'لینک ساب ۲ خطی کپی شد');
+}
+function openEdit(id) {
+  const c = configs.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('editId').value = c.id;
+  document.getElementById('editName').value = c.name;
+  document.getElementById('editSim').value = c.sim;
+  document.getElementById('editTraffic').value = c.gb;
+  document.getElementById('editUsers').value = c.users;
+  document.getElementById('editDays').value = c.days;
+  const sel = document.getElementById('editServer');
+  sel.innerHTML = SERVERS.map(s => `<option value="${esc(s.label)}" ${s.label===c.server?'selected':''}>${esc(s.label)}</option>`).join('');
+  document.getElementById('editConf').value = c.conf;
+  document.getElementById('editModal').classList.add('open');
+}
+function closeEdit() { document.getElementById('editModal').classList.remove('open'); }
+function saveEdit() {
+  const c = configs.find(x => x.id === document.getElementById('editId').value);
+  if (!c) return;
+  c.name = document.getElementById('editName').value.trim() || c.name;
+  c.sim = document.getElementById('editSim').value;
+  c.gb = document.getElementById('editTraffic').value.trim() || c.gb;
+  c.users = Math.max(1, Math.min(1000, parseInt(document.getElementById('editUsers').value, 10) || 1));
+  c.days = document.getElementById('editDays').value.trim() || c.days;
+  c.server = docu
